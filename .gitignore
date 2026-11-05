@@ -1,0 +1,5 @@
+# Extrait brut du catalogue (numéros de titre foncier) : reste local, le site utilise js/data.js
+data/
+
+.DS_Store
+node_modules/

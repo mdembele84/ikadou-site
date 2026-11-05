@@ -1,0 +1,3 @@
+Textures : Poly Haven (https://polyhaven.com), licence CC0 1.0 (domaine public).
+red_laterite_soil_stones, white_stucco_02, clay_plaster, brown_planks_05, rectangular_paving
+Sources 1k JPG ré-encodées en WebP (1024 px et 512 px) le 04/11/2026.

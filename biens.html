@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Les biens Ikadou — terrains, villas et maisons à Bamako, Kati et Ségou</title>
+  <meta name="description" content="Tous les biens Ikadou sur une carte : terrains, villas et maisons à Bamako, Kati et Ségou, avec le prix vendeur et le vrai papier de propriété de chaque bien.">
+  <meta name="theme-color" content="#fffaf3">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Les biens Ikadou — Bamako, Kati et Ségou">
+  <meta property="og:description" content="Terrains, villas et maisons au Mali, avec le vrai papier de propriété affiché sur chaque fiche.">
+  <meta property="og:image" content="assets/ikadou-logo.png">
+  <link rel="icon" href="assets/ikadou-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://res.cloudinary.com">
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
+  <link rel="preconnect" href="https://tile.openstreetmap.org">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/search.css">
+</head>
+<body class="pg-search">
+
+<div class="s-bar" id="sbar">
+  <header class="s-top">
+    <a class="s-logo" href="./" aria-label="Ikadou — accueil"><img src="assets/ikadou-logo.png" alt="Ikadou" width="120" height="40"></a>
+    <form class="s-pill" id="searchForm" role="search" autocomplete="off">
+      <label class="s-where">
+        <small>Où&nbsp;?</small>
+        <input id="q" type="search" name="q" placeholder="Quartier, ville ou référence" list="zonesList" enterkeyhint="search" spellcheck="false">
+      </label>
+      <button type="button" class="s-clear" id="qClear" aria-label="Effacer la recherche" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>
+      </button>
+      <button type="submit" class="s-go" aria-label="Rechercher">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>
+      </button>
+      <datalist id="zonesList"></datalist>
+    </form>
+    <a class="btn btn-wa btn-sm s-wa" data-wa="general" href="#" target="_blank" rel="noopener">
+      <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>
+      <span>Parler à un conseiller</span>
+    </a>
+  </header>
+
+  <div class="s-filters" role="group" aria-label="Filtres">
+    <div class="s-kinds" role="radiogroup" aria-label="Type de bien" id="kinds"></div>
+    <span class="fsep" aria-hidden="true"></span>
+    <label class="fchip fchip-select" id="budgetChip"><span class="visually-hidden">Budget maximum</span><select id="fMax"></select></label>
+    <label class="fchip fchip-select" id="surfChip"><span class="visually-hidden">Surface minimum</span>
+      <select id="fSurf">
+        <option value="0">Toutes surfaces</option>
+        <option value="250">250&nbsp;m² et plus</option>
+        <option value="300">300&nbsp;m² et plus</option>
+        <option value="500">500&nbsp;m² et plus</option>
+      </select>
+    </label>
+    <button type="button" class="fchip fchip-tf" id="fTf" aria-pressed="false"><span class="sec-dot" aria-hidden="true"></span>Titre foncier uniquement</button>
+    <span class="fsep" aria-hidden="true"></span>
+    <label class="fchip fchip-select"><span class="visually-hidden">Trier</span>
+      <select id="fSort">
+        <option value="price-asc">Prix croissant</option>
+        <option value="price-desc">Prix décroissant</option>
+        <option value="surface-desc">Plus grande surface</option>
+        <option value="security">Plus sécurisé d'abord</option>
+      </select>
+    </label>
+    <div class="seg s-cur" role="group" aria-label="Devise">
+      <button type="button" data-cur="XOF" aria-pressed="true" class="is-on">FCFA</button>
+      <button type="button" data-cur="EUR" aria-pressed="false">€</button>
+    </div>
+    <button type="button" class="s-reset" id="reset" hidden>Tout effacer</button>
+  </div>
+</div>
+
+<main class="s-main">
+  <section class="s-list" aria-labelledby="sTitle">
+    <div class="s-head">
+      <h1 id="sTitle" aria-live="polite"><b id="count">31</b> <span id="countLabel">biens</span> <span class="s-where-label" id="whereLabel">à Bamako, Kati et Ségou</span></h1>
+      <button type="button" class="s-allmap" id="allMap" hidden>Voir toute la carte</button>
+      <p class="s-note">Prix vendeur, hors frais de notaire et de mutation
+        <span class="s-legend"><i class="lg lg-3"></i>Titre foncier <i class="lg lg-1"></i>Titre provisoire ou à régulariser</span></p>
+    </div>
+    <div class="s-results" id="results"></div>
+    <div class="s-help">
+      <p><b>Vous ne trouvez pas le bon bien&nbsp;?</b> Dites-nous votre budget et le quartier visé&nbsp;: un conseiller vous répond sur WhatsApp.</p>
+      <a class="btn btn-wa" data-wa="search" href="#" target="_blank" rel="noopener"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>Décrire mon projet</a>
+    </div>
+    <p class="fineprint">Prix vendeur communiqués par nos promoteurs partenaires, hors frais de notaire et de mutation, susceptibles d'évoluer. 1&nbsp;€ = 655,957&nbsp;FCFA (parité fixe). Photos fournies par les vendeurs. Les emplacements sur la carte sont approximatifs (niveau quartier).</p>
+    <footer class="s-foot"><a href="./">← Retour à l'accueil</a><a href="./#securite">Comment on sécurise votre achat</a><a href="./#papiers">Comprendre les papiers</a></footer>
+  </section>
+
+  <aside class="s-map" aria-label="Carte des biens">
+    <div id="map" class="s-mapcanvas"></div>
+    <label class="s-follow"><input type="checkbox" id="followMap" checked> Mettre à jour en déplaçant la carte</label>
+    <button type="button" class="s-redo" id="redo" hidden>Rechercher dans cette zone</button>
+  </aside>
+</main>
+
+<button type="button" class="s-maptoggle" id="mapToggle" aria-pressed="false">
+  <span id="mapToggleLabel">Carte</span>
+  <svg class="ico-map" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5L9 4zM9 4v13.5M15 6.5V20"/></svg>
+  <svg class="ico-list" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>
+</button>
+
+<!-- ============ FICHE BIEN ============ -->
+<div class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-backdrop" data-close></div>
+  <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <button class="drawer-close" data-close aria-label="Fermer la fiche">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="drawer-body" id="drawerBody"></div>
+  </div>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.9-4.45 9.9-9.91A9.84 9.84 0 0 0 19 4.9 9.8 9.8 0 0 0 12.04 2Zm0 18.15h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.23 8.23 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.23 8.23Zm4.52-6.16c-.25-.13-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.38-1.99-1.22-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.16.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43h-.48a.92.92 0 0 0-.67.31c-.23.25-.87.85-.87 2.08 0 1.22.89 2.4 1.02 2.57.12.16 1.75 2.67 4.24 3.75.59.26 1.05.41 1.41.52.6.19 1.14.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.29Z"/></symbol>
+</svg>
+
+<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script defer src="js/data.js"></script>
+<script type="module" src="js/search.js"></script>
+</body>
+</html>

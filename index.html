@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ikadou — Votre terre au pays. Pour de vrai.</title>
+  <meta name="description" content="Terrains, villas et maisons à Bamako, Kati et Ségou. Chaque bien affiche son vrai papier de propriété. Vous achetez depuis la France, Ikadou vérifie sur place.">
+  <meta name="theme-color" content="#0a1822">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Ikadou — Votre terre au pays. Pour de vrai.">
+  <meta property="og:description" content="Terrains, villas et maisons au Mali, avec le vrai papier de propriété affiché sur chaque fiche.">
+  <meta property="og:image" content="assets/ikadou-logo.png">
+  <link rel="icon" href="assets/ikadou-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://res.cloudinary.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    document.documentElement.classList.add('js');
+    // filet de sécurité : si l'interface ne démarre pas, on affiche tout quand même
+    setTimeout(function () {
+      if (window.IKADOU_UI) return;
+      document.documentElement.classList.remove('js');
+      document.body.classList.add('is-loaded');
+      var l = document.getElementById('loader'); if (l) l.classList.add('is-done');
+    }, 5000);
+  </script>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "RealEstateAgent",
+    "name": "Ikadou",
+    "slogan": "L'immobilier sécurisé en Afrique",
+    "url": "https://ikadou.com",
+    "telephone": "+223 72 48 98 99",
+    "areaServed": ["Bamako", "Kati", "Ségou"]
+  }
+  </script>
+</head>
+<body>
+
+<!-- ============ LOADER ============ -->
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="loader-mark">
+    <svg viewBox="0 0 420 64" class="loader-roof"><path d="M6 50 H316 L362 12 L414 50"/></svg>
+    <div class="loader-word">ikadou</div>
+  </div>
+  <p class="loader-line">On prépare votre parcelle<span id="loaderCount">0</span></p>
+</div>
+
+<!-- ============ 3D ============ -->
+<canvas id="scene" class="scene" aria-hidden="true"></canvas>
+<div class="scene-shade" aria-hidden="true"></div>
+<div class="scene-fallback" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<div class="cursor" aria-hidden="true"><div class="cursor-dot"></div><div class="cursor-ring"><span class="cursor-label"></span></div></div>
+<div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+<!-- ============ NAV ============ -->
+<header class="nav" id="nav">
+  <a href="#top" class="nav-logo" aria-label="Ikadou — retour en haut">
+    <img src="assets/ikadou-logo.png" alt="Ikadou" width="110" height="41">
+  </a>
+  <nav class="nav-links" aria-label="Navigation principale">
+    <a href="#histoire">Le rêve</a>
+    <a href="biens.html">Les biens</a>
+    <a href="#securite">Sécurité</a>
+    <a href="#simulateur">Simulateur</a>
+    <a href="#papiers">Mon terrain</a>
+  </nav>
+  <a class="btn btn-wa btn-sm magnetic" data-wa="general" href="#" target="_blank" rel="noopener">
+    <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>
+    <span>Parler à un conseiller</span>
+  </a>
+</header>
+
+<main id="top">
+
+  <!-- ============ HERO + HISTOIRE (3D) ============ -->
+  <section class="experience" id="experience" data-theme="dark">
+    <div class="hero" id="hero">
+      <div class="hero-inner">
+        <p class="eyebrow"><span class="pulse"></span>Aw bisimila — bienvenue chez vous</p>
+        <h1 class="hero-title" data-split>Votre terre<br>au pays.<br><em>Pour de vrai.</em></h1>
+        <p class="hero-sub">Terrains, villas et maisons à Bamako, Kati et Ségou. Sur chaque fiche, le vrai papier de propriété est écrit en toutes lettres. Vous achetez depuis la France&nbsp;; on vérifie sur place.</p>
+        <div class="hero-ctas">
+          <a href="biens.html" class="btn btn-primary magnetic" data-cursor="Go">Voir les <span data-count-biens>31</span> biens</a>
+          <a href="#histoire" class="btn btn-ghost magnetic">Voir la maison sortir de terre <span aria-hidden="true">↓</span></a>
+        </div>
+        <div class="nameplate">
+          <label for="familyName">Quel nom sur votre portail&nbsp;?</label>
+          <div class="nameplate-field">
+            <span>Famille</span>
+            <input id="familyName" type="text" maxlength="18" placeholder="Traoré" autocomplete="off" spellcheck="false" enterkeyhint="done">
+          </div>
+          <small>Regardez le portail de la maison. Ce nom reste sur votre appareil.</small>
+        </div>
+      </div>
+      <div class="hero-meta">
+        <span class="hero-clock">À Bamako, il est <b id="bamakoTime">--:--</b></span>
+        <span class="scroll-hint">Faites défiler <i></i></span>
+      </div>
+    </div>
+
+    <div class="story" id="histoire">
+      <div class="story-sticky">
+        <ol class="story-rail" aria-hidden="true">
+          <li class="is-active"><span>01</span></li><li><span>02</span></li><li><span>03</span></li>
+          <li><span>04</span></li><li><span>05</span></li><li><span>06</span></li>
+        </ol>
+        <div class="story-steps">
+          <article class="story-step is-active" data-step="0">
+            <p class="story-kicker"><span>01</span>La parcelle</p>
+            <h2>Tout commence par un morceau de terre rouge.</h2>
+            <p>C'est là que tout se joue. Ou que tout se perd&nbsp;: chaque année, des familles de la diaspora y laissent des années d'économies, faute d'avoir vérifié.</p>
+          </article>
+          <article class="story-step" data-step="1">
+            <p class="story-kicker"><span>02</span>Le bornage</p>
+            <h2>Quatre bornes. Un géomètre. Les voisins présents.</h2>
+            <p>Le bornage contradictoire fixe les limites sur le terrain, devant tout le monde. La surface réelle devient celle du papier.</p>
+          </article>
+          <article class="story-step" data-step="2">
+            <p class="story-kicker"><span>03</span>Le titre foncier</p>
+            <h2>Un seul papier fait de vous le propriétaire.</h2>
+            <p>Depuis la réforme foncière de 2021, seul le titre foncier vaut propriété. Lettre d'attribution, permis d'occuper&nbsp;: ce sont des droits provisoires. Chez Ikadou, le papier exact de chaque bien est affiché. Sans détour.</p>
+          </article>
+          <article class="story-step" data-step="3">
+            <p class="story-kicker"><span>04</span>Les murs</p>
+            <h2>Puis la maison sort de terre.</h2>
+            <p>Sur un terrain en règle, chaque brique posée est vraiment à vous. Et à vos enfants après vous.</p>
+          </article>
+          <article class="story-step" data-step="4">
+            <p class="story-kicker"><span>05</span>La vie</p>
+            <h2>La terrasse de votre mère. La chambre des enfants.</h2>
+            <p>Le manguier dans la cour, le thé de l'après-midi, toute la famille réunie quand vous rentrez l'été. Le rêve n'a pas changé. La façon d'y arriver, si.</p>
+          </article>
+          <article class="story-step story-step--night" data-step="5">
+            <p class="story-kicker"><span>06</span>Un soir, au pays</p>
+            <h2>Un jour, vos enfants diront&nbsp;: <em>c'est ici que tout a commencé.</em></h2>
+            <a href="biens.html?type=terrain" class="btn btn-primary magnetic">Trouver ma parcelle</a>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONFIANCE ============ -->
+  <section class="trust" data-theme="light">
+    <div class="container trust-grid">
+      <div class="stat" data-reveal><b data-count="31" id="statBiens">0</b><span>biens en ligne, tous disponibles</span></div>
+      <div class="stat" data-reveal style="--d:.08s"><b><span data-count="71" id="statTF">0</span>&nbsp;%</b><span>déjà en titre foncier</span></div>
+      <div class="stat" data-reveal style="--d:.16s"><b>100&nbsp;%</b><span>des fiches avec le papier de propriété indiqué</span></div>
+      <div class="stat" data-reveal style="--d:.24s"><b data-count="3">0</b><span>villes&nbsp;: Bamako, Kati, Ségou</span></div>
+    </div>
+    <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee"></div></div>
+  </section>
+
+  <!-- ============ CATALOGUE ============ -->
+  <section class="catalog" id="biens" data-theme="light">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <p class="kicker">Les biens disponibles</p>
+        <h2 class="section-title">Prix vendeur. Vraies photos. <em>Vrai papier.</em></h2>
+        <p class="section-lead" id="anchorLine">Rien à deviner&nbsp;: chaque fiche dit ce que vous achetez vraiment.</p>
+      </div>
+
+      <nav class="cat-shortcuts" id="catShortcuts" aria-label="Explorer les biens par type" data-reveal></nav>
+      <div class="grid" id="grid"></div>
+      <div class="cat-more" data-reveal>
+        <a class="btn btn-dark btn-lg magnetic" href="biens.html" data-cursor="Explorer">Explorer les <span data-count-biens>31</span> biens sur la carte <span aria-hidden="true">→</span></a>
+        <p>Recherche par quartier, budget, surface et papier de propriété.</p>
+      </div>
+      <p class="fineprint">Prix vendeur communiqués par nos promoteurs partenaires, hors frais de notaire et de mutation, susceptibles d'évoluer. 1&nbsp;€ = 655,957&nbsp;FCFA (parité fixe). Photos fournies par les vendeurs.</p>
+    </div>
+  </section>
+
+  <!-- ============ PEURS / RÉPONSES ============ -->
+  <section class="fears" id="securite" data-theme="dark">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <p class="kicker">Vous hésitez&nbsp;? C'est normal.</p>
+        <h2 class="section-title">Vos peurs sont légitimes. <em>Voici nos réponses.</em></h2>
+        <p class="section-lead">Touchez une carte pour la retourner.</p>
+      </div>
+      <div class="fear-grid" id="fearGrid"></div>
+    </div>
+  </section>
+
+  <!-- ============ SIMULATEUR ============ -->
+  <section class="sim" id="simulateur" data-theme="dark">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <p class="kicker">Simulateur</p>
+        <h2 class="section-title">Combien de temps vous sépare de <em>votre terre&nbsp;?</em></h2>
+        <p class="section-lead">Deux curseurs, les vrais biens du catalogue. Pas de promesse en l'air.</p>
+      </div>
+      <div class="sim-grid">
+        <div class="sim-controls" data-reveal>
+          <div class="ctrl">
+            <label for="apport">J'ai déjà mis de côté</label>
+            <output id="apportOut">3 000 €</output>
+            <input type="range" id="apport" min="0" max="150000" step="500" value="3000">
+          </div>
+          <div class="ctrl">
+            <label for="epargne">Je peux épargner chaque mois</label>
+            <output id="epargneOut">300 €</output>
+            <input type="range" id="epargne" min="50" max="3000" step="25" value="300">
+          </div>
+          <p class="sim-note">Sans crédit. Prix vendeur, hors frais de notaire et de mutation.</p>
+        </div>
+        <div class="sim-result" data-reveal style="--d:.1s">
+          <p class="sim-now"><b id="simNow">0</b> <span id="simNowLabel">bien accessible aujourd'hui</span></p>
+          <p class="sim-headline" id="simHeadline">…</p>
+          <div class="timeline" id="timeline"></div>
+          <ul class="sim-list" id="simList"></ul>
+          <a class="btn btn-wa magnetic" data-wa="sim" href="#" target="_blank" rel="noopener">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>
+            Construire mon plan avec un conseiller
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PAPIERS + MÉTHODE ============ -->
+  <section class="papers" id="papiers" data-theme="light">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <p class="kicker">Vous avez déjà un terrain&nbsp;?</p>
+        <h2 class="section-title">Quel papier avez-vous <em>vraiment&nbsp;?</em></h2>
+        <p class="section-lead">Au Mali, une lettre d'attribution ne fait pas de vous un propriétaire. Choisissez votre document&nbsp;: on vous dit ce qu'il vaut, et quoi faire.</p>
+      </div>
+      <div class="paper-tool" data-reveal>
+        <div class="paper-tabs" role="tablist" id="paperTabs"></div>
+        <div class="paper-panel">
+          <div class="gauge">
+            <svg viewBox="0 0 240 140" aria-hidden="true">
+              <defs>
+                <linearGradient id="gaugeGrad" x1="0" x2="1">
+                  <stop offset="0" stop-color="#d4462b"/><stop offset=".5" stop-color="#e9a23b"/><stop offset="1" stop-color="#1f9d6b"/>
+                </linearGradient>
+              </defs>
+              <path class="gauge-bg" d="M20 120 A100 100 0 0 1 220 120"/>
+              <path class="gauge-fg" id="gaugeFg" d="M20 120 A100 100 0 0 1 220 120"/>
+              <line class="gauge-needle" id="gaugeNeedle" x1="120" y1="120" x2="120" y2="36"/>
+              <circle cx="120" cy="120" r="7" class="gauge-hub"/>
+            </svg>
+            <p class="gauge-label" id="gaugeLabel">—</p>
+          </div>
+          <div class="paper-text">
+            <h3 id="paperName">—</h3>
+            <p id="paperWhat"></p>
+            <p class="paper-advice"><b>Notre conseil&nbsp;:</b> <span id="paperAdvice"></span></p>
+            <a class="btn btn-primary magnetic" id="paperCta" data-wa="papier" href="#" target="_blank" rel="noopener">Faire vérifier mon terrain</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="method">
+        <div class="section-head section-head--small" data-reveal>
+          <p class="kicker">Mise en règle foncière</p>
+          <h3 class="section-title section-title--small">Du doute au titre foncier, <em>en 5 étapes.</em></h3>
+          <p class="section-lead">Un interlocuteur unique pilote toute la procédure, avec des preuves à chaque étape.</p>
+        </div>
+        <ol class="steps" data-reveal>
+          <li><span class="step-n">1</span><h4>Diagnostic &amp; vérification</h4><p>Contrôle du titre aux Domaines et à la mairie, historique de la parcelle, repérage des servitudes.</p></li>
+          <li><span class="step-n">2</span><h4>Constitution du dossier</h4><p>Titre provisoire, plan de situation, certificat de réquisition, demande timbrée.</p></li>
+          <li><span class="step-n">3</span><h4>Dépôt aux Domaines</h4><p>Enregistrement officiel auprès de la Direction des Domaines et du Cadastre.</p></li>
+          <li><span class="step-n">4</span><h4>Bornage &amp; instruction</h4><p>Géomètre agréé, publication, bornage contradictoire, gestion des oppositions.</p></li>
+          <li><span class="step-n">5</span><h4>Votre titre foncier</h4><p>Création du TF au livre foncier. Original remis en main propre, copie numérisée pour vous.</p></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FINALE (3D nuit) ============ -->
+  <section class="finale" id="finale" data-theme="dark">
+    <div class="finale-inner">
+      <p class="kicker kicker--light">Et maintenant&nbsp;?</p>
+      <h2 class="finale-title" id="finaleTitle">Votre maison au pays <em>vous attend.</em></h2>
+      <p class="finale-sub">Écrivez-nous sur WhatsApp. Un conseiller vous répond et vous envoie les documents, pas des promesses.</p>
+      <div class="hero-ctas hero-ctas--center">
+        <a class="btn btn-wa btn-lg magnetic" data-wa="finale" href="#" target="_blank" rel="noopener">
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>
+          Écrire à Ikadou
+        </a>
+        <a href="biens.html" class="btn btn-ghost magnetic">Explorer les biens</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer" data-theme="dark">
+  <div class="container footer-grid">
+    <div>
+      <img class="footer-logo" src="assets/ikadou-logo.png" alt="Ikadou" width="132" height="49">
+      <p class="footer-tag">L'immobilier sécurisé en Afrique.</p>
+    </div>
+    <div>
+      <h4>Nous écrire</h4>
+      <a data-wa="general" href="#" target="_blank" rel="noopener">WhatsApp · +223 72 48 98 99</a>
+      <a href="https://ikadou.com" rel="noopener">ikadou.com</a>
+    </div>
+    <div>
+      <h4>Explorer</h4>
+      <a href="biens.html">Les biens</a><a href="#simulateur">Simulateur</a><a href="#papiers">Mise en règle foncière</a>
+    </div>
+  </div>
+  <p class="container footer-legal">© <span id="year">2026</span> Ikadou. Les informations des fiches sont communiquées par les vendeurs et vérifiées avant toute transaction. Rien sur ce site ne constitue un conseil juridique personnalisé.</p>
+</footer>
+
+<a class="wa-float" data-wa="general" href="#" target="_blank" rel="noopener" aria-label="Écrire à Ikadou sur WhatsApp">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>
+</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.9-4.45 9.9-9.91A9.84 9.84 0 0 0 19 4.9 9.8 9.8 0 0 0 12.04 2Zm0 18.15h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.23 8.23 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 2.2 0 4.27.86 5.82 2.42a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.23 8.23Zm4.52-6.16c-.25-.13-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.25-.64.81-.79.97-.14.17-.29.19-.54.06-.25-.12-1.05-.38-1.99-1.22-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.16.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.85-.2-.48-.41-.42-.56-.43h-.48a.92.92 0 0 0-.67.31c-.23.25-.87.85-.87 2.08 0 1.22.89 2.4 1.02 2.57.12.16 1.75 2.67 4.24 3.75.59.26 1.05.41 1.41.52.6.19 1.14.16 1.56.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.14-1.18-.06-.1-.22-.16-.47-.29Z"/></symbol>
+</svg>
+
+<script defer src="https://cdn.jsdelivr.net/npm/lenis@1.3.4/dist/lenis.min.js"></script>
+<script defer src="js/data.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
