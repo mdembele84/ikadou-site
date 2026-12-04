@@ -3,8 +3,10 @@
    ========================================================= */
 import {
   CONFIG, $, $$, esc, norm, reduced, fine, fmtX, fmtE, fmtShort, humanMonths,
-  BIENS, byRef, KINDS, cloud, bienUrl, ctx, monthsFor, initWhatsApp, track, secHTML, loadLeaflet, tiles,
+  BIENS, byRef, KINDS, KIND_ALIAS, cloud, bienUrl, ctx, monthsFor, initWhatsApp, track, secHTML, loadLeaflet, tiles,
+  fmtM, saveProjet,
 } from './common.js';
+import { projetByKind, MODELES, TERRAIN_OFFRE, PROGRAMMES } from './offres.js';
 
 initWhatsApp();
 
@@ -40,7 +42,8 @@ const baseTitle = document.title;
 function readURL() {
   const p = new URLSearchParams(location.search);
   st.q = (p.get('q') || '').trim().slice(0, 60);
-  st.kind = KINDS.some((k) => k.id === p.get('type')) ? p.get('type') : 'all';
+  const t = KIND_ALIAS[p.get('type')] || p.get('type');
+  st.kind = KINDS.some((k) => k.id === t) ? t : 'all';
   const m = Number(p.get('max')); st.max = m > 0 ? Math.round(m) : Infinity;
   const s = Number(p.get('surface')); st.surf = SURFACES.indexOf(s) > 0 ? s : 0;
   st.tf = p.get('tf') === '1';
@@ -125,6 +128,24 @@ function wherePhrase() {
   return 'à ' + (cities.length > 1 ? cities.slice(0, -1).join(', ') + ' et ' + cities[cities.length - 1] : cities[0]);
 }
 
+// ---------------------------------------------------------------- encadré « projet » : renvoie vers la partie du site la plus utile
+const minTC = Math.min.apply(null, MODELES.map((m) => m.terrain.maison)) + TERRAIN_OFFRE.prix;
+const HINTS = {
+  terrain: { t: 'Un terrain et une maison neuve ?', s: `Parcelle de 300 m² et maison F2 à F5 clés en main, dès ${fmtM(minTC)}, terrain compris.`, href: 'construire.html?terrain=non', cta: 'Voir les maisons' },
+  villa: { t: 'Vous préférez du neuf ?', s: `Maison F4 de 120 m² dans le programme de Kati (${fmtM(PROGRAMMES[0].prixMin).replace(' M FCFA', '')} à ${fmtM(PROGRAMMES[0].prixMax)}), ou maison construite pour vous.`, href: 'programmes.html', cta: 'Voir les programmes' },
+  immeuble: { t: 'Peu d’immeubles en ce moment.', s: 'Dites-nous votre budget et le quartier : on vous envoie les nouveaux immeubles en premier.', wa: 'rare', cta: 'Être prévenu' },
+  commerce: { t: 'Peu de locaux commerciaux en ce moment.', s: 'Dites-nous votre activité, votre budget et le quartier : on vous prévient dès qu’un local arrive.', wa: 'rare', cta: 'Être prévenu' },
+  all: { t: 'Vous voulez faire construire ?', s: 'Sur votre terrain ou avec un terrain de 300 m² : maisons F2 à F5, prix et financement sur 20 ans.', href: 'construire.html', cta: 'Faire construire' },
+};
+function renderHint() {
+  const el = $('#projetHint'); if (!el) return;
+  const h = HINTS[st.kind] || HINTS.all, p = projetByKind(st.kind);
+  if (p) saveProjet(p.id);
+  el.innerHTML = `<p><b>${esc(h.t)}</b> ${esc(h.s)}</p>` + (h.wa
+    ? `<a class="s-hint-go" data-wa="${h.wa}" data-projet="${p ? p.id : ''}" href="#" target="_blank" rel="noopener">${esc(h.cta)} →</a>`
+    : `<a class="s-hint-go" href="${h.href}">${esc(h.cta)} →</a>`);
+}
+
 const resultsEl = $('#results');
 function render(opts = {}) {
   base = baseList();
@@ -134,6 +155,7 @@ function render(opts = {}) {
   $('#countLabel').textContent = n > 1 ? 'biens' : 'bien';
   $('#whereLabel').textContent = wherePhrase();
   $('#allMap').hidden = !area;
+  renderHint();
   resultsEl.innerHTML = n ? shown.map(cardHTML).join('') : emptyHTML();
   updateControls();
   drawPins();

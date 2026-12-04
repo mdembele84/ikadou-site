@@ -1,6 +1,7 @@
 /* =========================================================
-   Ikadou — données et briques communes (accueil + page des biens)
+   Ikadou — données et briques communes (accueil, biens, construire, programmes)
    ========================================================= */
+import { projetById, modeleById, TERRAIN_OFFRE } from './offres.js';
 export const CONFIG = {
   whatsapp: '22372489899',   // +223 72 48 98 99 (brochures Ikadou)
   eur: 655.957,              // parité fixe FCFA / euro
@@ -19,6 +20,8 @@ export const norm = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, 
 export const nf = new Intl.NumberFormat('fr-FR');
 export const fmtX = (n) => nf.format(Math.round(n)) + ' FCFA';
 export const fmtE = (n) => nf.format(Math.round(n)) + ' €';
+// 21 900 000 → « 21,9 M FCFA » ; 26 000 000 → « 26 M FCFA »
+export const fmtM = (n) => String(Math.round(n / 1e5) / 10).replace('.', ',') + ' M FCFA';
 export const toE = (x) => Math.round(x / CONFIG.eur / 100) * 100;
 export function fmtShort(n, cur) {
   if (cur === 'EUR') return n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' M€' : Math.round(n / 1000) + ' k€';
@@ -48,17 +51,20 @@ export const SEC = {
   lettre_attribution: { level: 1, name: "Lettre d'attribution", short: 'À régulariser', note: "Depuis 2021, une lettre d'attribution ne vaut plus titre de propriété. Le bien doit être régularisé en titre foncier : c'est exactement notre service de mise en règle." },
   unknown: { level: 0, name: 'Papier à préciser', short: 'À vérifier', note: 'Demandez le diagnostic avant tout engagement.' },
 };
+// types du catalogue = projets « déjà construit » ou « terrain » (voir PROJETS dans offres.js)
 export const KINDS = [
   { id: 'terrain', label: 'Terrains' },
-  { id: 'villa', label: 'Villas' },
-  { id: 'maison', label: 'Maisons & concessions' },
-  { id: 'immeuble', label: 'Immeubles & commerces' },
+  { id: 'villa', label: 'Villas et maisons' },
+  { id: 'immeuble', label: 'Immeubles' },
+  { id: 'commerce', label: 'Locaux commerciaux' },
 ];
+// anciennes adresses (avant les projets) : ?type=maison
+export const KIND_ALIAS = { maison: 'villa' };
 function kindOf(b) {
   if (b.type === 'terrain' || b.type === 'programme') return 'terrain';
-  if (b.type === 'villa') return 'villa';
-  if (b.type === 'concession') return 'maison';
-  if (b.type === 'immeuble' && /^(Maison|Deux parcelles bâties)/.test(b.titre)) return 'maison';
+  if (b.type === 'villa' || b.type === 'concession') return 'villa';
+  if (b.type === 'immeuble' && /^(Maison|Deux parcelles bâties)/.test(b.titre)) return 'villa';
+  if (b.type === 'commerce') return 'commerce';
   return 'immeuble';
 }
 function typeLabel(b) {
@@ -107,9 +113,10 @@ function loadSim() {
   } catch (e) { /* valeur illisible */ }
   return { apport: 3000, epargne: 300, saved: false };
 }
-// état partagé : nom sur le portail, simulation, papier choisi (accueil)
-export const ctx = { familyName: sanitizeName(store.get('ikadou_nom') || ''), sim: loadSim(), paperMsg: 'un titre foncier' };
+// état partagé : nom sur le portail, simulation, papier choisi (accueil), projet choisi
+export const ctx = { familyName: sanitizeName(store.get('ikadou_nom') || ''), sim: loadSim(), paperMsg: 'un titre foncier', projet: projetById(store.get('ikadou_projet') || '') ? store.get('ikadou_projet') : '' };
 export const saveName = () => store.set('ikadou_nom', ctx.familyName.trim());
+export const saveProjet = (id) => { if (!projetById(id)) return; ctx.projet = id; store.set('ikadou_projet', id); };
 export const saveSim = () => { ctx.sim.saved = true; store.set('ikadou_sim', JSON.stringify({ apport: ctx.sim.apport, epargne: ctx.sim.epargne })); };
 export function monthsFor(b) { const need = b.eur - ctx.sim.apport; return need <= 0 ? 0 : Math.ceil(need / ctx.sim.epargne); }
 
@@ -123,6 +130,18 @@ function waMessage(kind, el) {
   if (kind === 'verify' && b) return `Bonjour Ikadou ! Avant d'aller plus loin, je voudrais faire vérifier le bien ${b.ref} : ${withArticle(b.title)}${place(b)}.`;
   if (kind === 'papier') return `Bonjour Ikadou ! J'ai un terrain avec ${ctx.paperMsg}. Je voudrais savoir comment le sécuriser.`;
   if (kind === 'search') return "Bonjour Ikadou ! Je n'ai pas trouvé exactement ce que je cherche sur le site. Voici mon projet : ";
+  const m = el && el.dataset.modele ? modeleById(el.dataset.modele) : null;
+  if (kind === 'modele' && m && el.dataset.offre === 'construction')
+    return `Bonjour Ikadou ! Je voudrais faire construire la maison ${m.id} (${m.chambres > 1 ? m.chambres + ' chambres' : '1 chambre'}, ${fmtM(m.construction.prix)} clôture comprise) sur mon terrain. Mon terrain se trouve à : `;
+  if (kind === 'modele' && m)
+    return `Bonjour Ikadou ! La maison ${m.id} avec terrain m'intéresse (${fmtM(m.terrain.maison + TERRAIN_OFFRE.prix)}, terrain de 6 M FCFA compris). Pouvez-vous m'envoyer la proposition et faire la simulation de mon prêt ?`;
+  if (kind === 'programme') return "Bonjour Ikadou ! Le programme de Kati – Hèrèmakono m'intéresse (maisons F4 de 120 m²). Pouvez-vous m'envoyer les parcelles disponibles et les conditions de paiement ?";
+  if (kind === 'programme-alerte') return "Bonjour Ikadou ! Prévenez-moi quand un nouveau programme de maisons neuves ouvre. Je cherche à : ";
+  const p = projetById((el && el.dataset.projet) || (kind === 'projet' ? '' : ctx.projet));
+  if (kind === 'projet' && p) return `Bonjour Ikadou ! Mon projet : ${p.titre.charAt(0).toLowerCase() + p.titre.slice(1)}. Pouvez-vous m'aider à trouver ce qu'il me faut ?`;
+  if (kind === 'rare' && p) return `Bonjour Ikadou ! Je cherche ${p.label === 'Immeuble ancien' ? 'un immeuble' : 'un local commercial'}. Prévenez-moi quand un nouveau bien arrive. Mon budget et le quartier souhaité : `;
+  if (fam && p) return `Bonjour Ikadou ! Je prépare la maison de la famille ${fam} au pays (projet : ${p.label.toLowerCase()}) et j'aimerais être accompagné(e).`;
+  if (p) return `Bonjour Ikadou ! Mon projet : ${p.label.toLowerCase()}. J'aimerais être accompagné(e).`;
   if (fam) return `Bonjour Ikadou ! Je prépare la maison de la famille ${fam} au pays et j'aimerais être accompagné(e).`;
   return "Bonjour Ikadou ! Je souhaite acheter un bien au Mali et j'aimerais être accompagné(e).";
 }

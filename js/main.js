@@ -5,8 +5,9 @@ window.IKADOU_UI = true;
 
 import {
   imgIssue, CONFIG, $, $$, clamp, esc, reduced, fine, nf, fmtX, fmtE, fmtShort, humanMonths, withArticle, place,
-  BIENS, KINDS, cloud, bienUrl, ctx, saveName, saveSim, sanitizeName, monthsFor, initWhatsApp, secHTML,
+  BIENS, KINDS, cloud, bienUrl, ctx, saveName, saveSim, sanitizeName, monthsFor, initWhatsApp, secHTML, fmtM, saveProjet,
 } from './common.js';
+import { PROJETS, projetById, MODELES, TERRAIN_OFFRE, PROGRAMMES } from './offres.js';
 
 const html = document.documentElement;
 const mobile = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
@@ -415,7 +416,73 @@ if (fine && !reduced) {
   });
 }
 
+// ---------------------------------------------------------------- PROJETS (orientation du visiteur)
+const pjGrid = $('#pjGrid');
+function projetMeta(p) {
+  if (p.kind) {
+    const l = BIENS.filter((b) => b.kind === p.kind);
+    if (!l.length) return 'Nouveaux biens sur demande';
+    const min = Math.min.apply(null, l.map((b) => b.prix_num));
+    return `${l.length} ${l.length > 1 ? 'biens' : 'bien'} · dès ${fmtM(min)}`;
+  }
+  if (p.id === 'terrain-construction') return `F2 à F5 · dès ${fmtM(Math.min.apply(null, MODELES.map((m) => m.terrain.maison)) + TERRAIN_OFFRE.prix)}, terrain compris`;
+  if (p.id === 'construction') return `F2 à F5 · dès ${fmtM(Math.min.apply(null, MODELES.map((m) => m.construction.prix)))}, clôture comprise`;
+  if (p.id === 'programme') { const k = PROGRAMMES[0]; return `${k.ville} · ${k.maisons} maisons F4 · ${fmtM(k.prixMin).replace(' M FCFA', '')} à ${fmtM(k.prixMax)}`; }
+  return '';
+}
+function projetImg(p) {
+  if (p.img) return p.img;
+  const b = BIENS.filter((x) => x.kind === p.kind && x.imgs.length && !imgIssue(x.imgs[0])).sort((a, c) => c.sec.level - a.sec.level || a.prix_num - c.prix_num)[0];
+  return b ? cloud(b.imgs[0], 'c_fill,w_640,ar_4:3,g_auto,f_auto,q_auto') : '';
+}
+const GUIDE = {
+  start: { q: 'Avez-vous déjà un terrain&nbsp;?', a: [['Oui, titré à mon nom', 'construction'], ['Oui, mais pas encore titré', '=papiers'], ['Non', '>quoi']] },
+  quoi: { q: 'Que cherchez-vous&nbsp;?', a: [['Une maison neuve', '>neuf'], ['Un terrain seulement', 'terrain'], ['Un bien déjà construit', '>ancien']] },
+  neuf: { q: 'Comment&nbsp;?', a: [['Choisir mon plan et la faire construire', 'terrain-construction'], ['Réserver dans un programme', 'programme']] },
+  ancien: { q: 'Pour quoi faire&nbsp;?', a: [['Y habiter', 'villa'], ['Le louer ou l’exploiter', 'immeuble'], ['Y installer mon activité', 'commerce']] },
+};
+function guideHTML(step) {
+  if (step === '=papiers') {
+    return `<p class="pj-q">Commencez par sécuriser votre terrain.</p>
+      <p class="pj-r">Pour construire avec un prêt, la banque demande un titre foncier à votre nom. On regarde votre papier et on vous dit quoi faire.</p>
+      <div class="pj-a"><a class="pj-go" href="#papiers">Quel papier avez-vous&nbsp;? →</a><a class="pj-go pj-go--soft" href="construire.html?terrain=oui">Voir les maisons à construire</a></div>
+      <button type="button" class="pj-reset" data-guide="start">Recommencer</button>`;
+  }
+  if (step.charAt(0) !== '>' && step !== 'start') {
+    const p = projetById(step);
+    return `<p class="pj-q">Pour vous&nbsp;: ${esc(p.titre.toLowerCase())}.</p>
+      <p class="pj-r">${esc(p.line)}</p>
+      <div class="pj-a"><a class="pj-go" href="${esc(p.href)}" data-projet-go="${p.id}">Voir ce qui me correspond →</a></div>
+      <button type="button" class="pj-reset" data-guide="start">Recommencer</button>`;
+  }
+  const g = GUIDE[step.replace('>', '')];
+  return `<p class="pj-q">${g.q}</p><div class="pj-a">${g.a.map((x) => `<button type="button" class="pj-opt" data-guide="${x[1]}">${esc(x[0])}</button>`).join('')}</div>
+    ${step !== 'start' ? '<button type="button" class="pj-reset" data-guide="start">Recommencer</button>' : ''}`;
+}
+function renderProjets() {
+  if (!pjGrid) return;
+  pjGrid.innerHTML = PROJETS.map((p, i) => {
+    const img = projetImg(p);
+    return `<a class="pj-card${ctx.projet === p.id ? ' is-mine' : ''}" href="${esc(p.href)}" data-projet-go="${p.id}" style="--i:${i}">
+      <span class="pj-media">${img ? `<img src="${esc(img)}" alt="" loading="lazy" decoding="async">` : ''}<span class="pj-fam">${esc(p.famille)}</span>${ctx.projet === p.id ? '<span class="pj-mine">Votre projet</span>' : ''}</span>
+      <span class="pj-body"><b>${esc(p.label)}</b><span class="pj-line">${esc(p.line)}</span><span class="pj-meta">${esc(projetMeta(p))}</span></span>
+      <span class="pj-arrow" aria-hidden="true">→</span>
+    </a>`;
+  }).join('') + `<div class="pj-card pj-guide" id="pjGuide" aria-live="polite"><p class="pj-kick">Vous hésitez&nbsp;?</p><div id="pjGuideBody">${guideHTML('start')}</div></div>`;
+}
+document.addEventListener('click', (e) => {
+  const go = e.target.closest('[data-projet-go]');
+  if (go) saveProjet(go.dataset.projetGo);
+  const g = e.target.closest('[data-guide]');
+  if (g) {
+    const step = g.dataset.guide;
+    $('#pjGuideBody').innerHTML = guideHTML(step);
+    $$('.pj-card[data-projet-go]').forEach((c) => c.classList.toggle('is-pick', c.dataset.projetGo === step));
+  }
+});
+
 // ---------------------------------------------------------------- go
+renderProjets();
 renderFeatured();
 renderSim();
 setPaper('tf');

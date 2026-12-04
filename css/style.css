@@ -647,3 +647,49 @@ a.card { text-decoration: none; color: inherit; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
   .marquee-track { animation: none; }
 }
+
+/* =========================================================
+   PROJETS (accueil) : 7 projets + guide en 2 questions
+   ========================================================= */
+.projets { position: relative; z-index: 2; background: var(--sand); color: var(--ink); padding: 110px 0 90px; border-radius: 34px 34px 0 0; margin-top: -34px; }
+.projets + .trust { margin-top: 0; border-radius: 0; padding-top: 40px; }
+.projets .section-head { margin-bottom: 40px; }
+.pj-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.pj-card { position: relative; display: flex; flex-direction: column; border-radius: var(--r); background: #fff; color: var(--ink); text-decoration: none; overflow: hidden; box-shadow: var(--shadow); transition: transform .35s var(--ease-out), box-shadow .35s; }
+.pj-card.is-pick { box-shadow: 0 0 0 3px var(--orange), var(--shadow); }
+@media (hover: hover) { a.pj-card:hover { transform: translateY(-4px); } a.pj-card:hover .pj-arrow { background: var(--orange); color: #fff; } }
+.pj-media { position: relative; display: block; aspect-ratio: 4 / 3; background: var(--sand-2); overflow: hidden; }
+.pj-media img { width: 100%; height: 100%; object-fit: cover; }
+.pj-fam { position: absolute; left: 12px; top: 12px; padding: 4px 10px; border-radius: 999px; background: rgba(255, 250, 243, .92); font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--teal-2); }
+.pj-mine { position: absolute; right: 12px; top: 12px; padding: 4px 10px; border-radius: 999px; background: var(--orange); color: #fff; font-size: 12px; font-weight: 800; }
+.pj-card.is-mine { box-shadow: 0 0 0 2px rgba(242, 107, 29, .55), var(--shadow); }
+.pj-body { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px 20px; flex: 1; }
+.pj-body b { font-size: 19px; font-weight: 800; letter-spacing: -.01em; }
+.pj-line { font-size: 14.5px; line-height: 1.45; color: var(--ink-2); }
+.pj-meta { margin-top: auto; padding-top: 6px; font-size: 13.5px; font-weight: 700; color: var(--orange-2); }
+.pj-arrow { position: absolute; right: 14px; bottom: 16px; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--sand); font-weight: 800; transition: background .25s, color .25s; }
+.pj-card .pj-meta { padding-right: 40px; }
+.pj-guide { padding: 22px; background: var(--ink); color: var(--light); justify-content: flex-start; gap: 12px; }
+.pj-kick { font-size: 12.5px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+.pj-q { font-family: var(--serif); font-size: 24px; line-height: 1.15; }
+.pj-r { margin-top: 8px; font-size: 14.5px; color: rgba(246, 239, 229, .78); line-height: 1.45; }
+.pj-a { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.pj-opt { border: 0; border-radius: 12px; padding: 11px 14px; background: rgba(255, 255, 255, .1); color: var(--light); font-size: 15px; font-weight: 700; text-align: left; transition: background .2s; }
+@media (hover: hover) { .pj-opt:hover { background: rgba(255, 255, 255, .2); } }
+.pj-go { display: block; border-radius: 12px; padding: 12px 14px; background: var(--orange); color: #fff; font-weight: 800; text-decoration: none; font-size: 15px; }
+.pj-go--soft { background: rgba(255, 255, 255, .1); }
+.pj-reset { margin-top: 10px; border: 0; background: transparent; padding: 0; color: rgba(246, 239, 229, .7); font-size: 13.5px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 1100px) { .pj-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .projets { padding: 80px 0 60px; }
+  .pj-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  a.pj-card { flex-direction: row; }
+  a.pj-card .pj-media { flex: none; width: 112px; aspect-ratio: auto; }
+  a.pj-card .pj-fam { display: none; }
+  a.pj-card .pj-mine { left: 8px; right: auto; top: 8px; font-size: 11px; padding: 3px 8px; }
+  .pj-body { padding: 14px 14px 16px; }
+  .pj-body b { font-size: 17px; }
+  .pj-line { font-size: 14px; }
+  .pj-arrow { display: none; }
+  .pj-card .pj-meta { padding-right: 0; }
+}

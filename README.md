@@ -24,6 +24,19 @@ Secours manuel, qui envoie le dernier commit sans passer par GitHub :
 deploy/deploy.sh
 ```
 
+## Pages
+
+- `index.html` : accueil 3D, section « Quel est votre projet ? » (7 projets + guide en 2 questions)
+- `biens.html` : catalogue (terrains, villas et maisons, immeubles, locaux commerciaux), liste + carte
+- `construire.html` : maisons F2 à F5, avec terrain (`?terrain=non`) ou sur le terrain du client (`?terrain=oui`)
+- `programmes.html` : programmes immobiliers neufs (Kati – Hèrèmakono)
+
+## Prix des maisons et des programmes
+
+Tout est dans `js/offres.js` (projets, maisons F2 à F5, programme de Kati), repris des
+brochures Ikadou. Les prix et dates de remise des clés sont ceux de `OFFRES_MAJ` :
+à mettre à jour à chaque nouvelle brochure.
+
 ## Données
 
 `js/data.js` est un instantané du catalogue Ikadou (31 biens au 04/11/2026),
