@@ -13,7 +13,12 @@
   <link rel="icon" href="assets/ikadou-logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- polices non bloquantes : la page s'affiche avec les polices de secours puis bascule -->
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"></noscript>
+  <!-- modules JS annoncés tôt : évite d'attendre le script de la page pour les découvrir -->
+  <link rel="modulepreload" href="js/common.js">
+  <link rel="modulepreload" href="js/offres.js">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/projets.css">
 </head>

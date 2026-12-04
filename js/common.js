@@ -163,12 +163,21 @@ export function initWhatsApp() {
 export const secHTML = (s) => `<span class="sec sec-${s.level}"><span class="sec-bars"><i></i><i></i><i></i></span>${esc(s.name)}</span>`;
 
 // ---------------------------------------------------------------- carte (Leaflet chargé à la demande)
+// Jamais chargé dans le HTML : une feuille de style ou un script externe bloquerait l'affichage
+// de la liste le temps du téléchargement (≈ 3 s mesurées, davantage sur une connexion lente).
+const LEAFLET = 'https://unpkg.com/leaflet@1.9.4/dist/';
 let leafletP = null;
 export function loadLeaflet() {
-  if (window.L) return Promise.resolve(window.L);
   if (!leafletP) leafletP = new Promise((res, rej) => {
-    const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'; document.head.appendChild(css);
-    const s = document.createElement('script'); s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js'; s.onload = () => res(window.L); s.onerror = rej; document.head.appendChild(s);
+    // la carte n'est dessinée qu'une fois sa feuille de style appliquée (sinon tuiles mal placées)
+    const cssReady = new Promise((ok) => {
+      const css = document.createElement('link'); css.rel = 'stylesheet'; css.href = LEAFLET + 'leaflet.css';
+      css.onload = css.onerror = () => ok(); document.head.appendChild(css);
+    });
+    const jsReady = window.L ? Promise.resolve(window.L) : new Promise((ok, ko) => {
+      const s = document.createElement('script'); s.src = LEAFLET + 'leaflet.js'; s.onload = () => ok(window.L); s.onerror = ko; document.head.appendChild(s);
+    });
+    Promise.all([jsReady, cssReady]).then((r) => res(r[0]), rej);
   });
   return leafletP;
 }

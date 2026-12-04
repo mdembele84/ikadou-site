@@ -267,3 +267,7 @@ html.is-locked, html.is-locked body { overflow: hidden; }
 .s-hint b { color: var(--ink); }
 .s-hint-go { flex: none; font-weight: 800; color: var(--orange-2); text-decoration: none; white-space: nowrap; }
 @media (hover: hover) { .s-hint-go:hover { text-decoration: underline; } }
+
+/* ---------- carte en cours de chargement (Leaflet arrive après la liste) ---------- */
+#map:empty { display: grid; place-items: center; }
+#map:empty::before { content: 'Chargement de la carte…'; font-size: 14.5px; font-weight: 600; color: var(--ink-2); }
